@@ -364,6 +364,26 @@
       programmes.push({ label: cRow[0] + ((cOpts && cOpts.city) ? "" : " County") + " income tax (" + cRate + "%)",
                         amount: (cFloor && gross < cFloor) ? 0 : imposableCounty * cTaux, county: true });
     }
+    /* New York City and Yonkers (added 2026-12-06). Only when the page offers a locality choice and the visitor picks one.
+       City: NYS-50-T-NYC annual schedule on pay after the 401(k), less the city deduction (no city allowances).
+       Yonkers resident: 16.75% of the New York State amount. Both figures are the ones the page already prints. */
+    var lt = state.incomeTax.localTax;
+    if (state.incomeTax.hasIncomeTax && lt && input.locality && lt[input.locality]) {
+      var lrow = lt[input.locality], lamount = 0;
+      if (lrow.schedule) {
+        var ldedT = lrow.deduction;
+        var lded = (input.filingStatus in ldedT) ? ldedT[input.filingStatus] : ldedT.single;
+        var lnet = baseEtat - lded;   /* city allowances (IT-2104 line 2) are not asked: zero, like the page's table */
+        if (lnet > 0) {
+          var lline = lrow.schedule[0];
+          for (var li = 0; li < lrow.schedule.length; li++) { if (lnet >= lrow.schedule[li][0]) lline = lrow.schedule[li]; }
+          lamount = lline[1] + (lnet - lline[0]) * lline[2];
+        }
+      } else {
+        lamount = stateTax * lrow.shareOfStateTax;
+      }
+      programmes.push({ label: lrow.label, amount: lamount, city: true });
+    }
     var totalProgrammes = programmes.reduce(function (t, pg) { return t + pg.amount; }, 0);
 
     var totalTax = federal + ss + medicare + addlMedicare + stateTax
@@ -441,7 +461,7 @@
     var v = function (n) { return usd.format(n / div); };
     var unite = String(label).toLowerCase();
     var autres = 0, local = false;
-    (a.programmes || []).forEach(function (pg) { autres += pg.amount; if (pg.county) local = true; });
+    (a.programmes || []).forEach(function (pg) { autres += pg.amount; if (pg.county || pg.city) local = true; });
     var etat = a.stateTax + a.paidLeave + a.waCares + autres;
     var montants = [a.federal, a.socialSecurity + a.medicare, etat];
     var p = repartirPct(montants.concat([a.net, a.pretax]), a.gross);
@@ -623,6 +643,7 @@
         retirementPct: retraite / 100,
         state: etatCourant(),
         county: form.elements.county ? form.elements.county.value : undefined,
+        locality: form.elements.locality ? form.elements.locality.value : undefined,
         waCaresApplies: form.elements.wacares ? form.elements.wacares.checked : true
       };
     }
@@ -644,14 +665,16 @@
                   montant: a.socialSecurity + a.medicare, couleur: "fica" });
       if (a.stateTax > 0) segs.push({ cle: "state", libelle: "State income tax",
                                       montant: a.stateTax, couleur: "state" });
-      var autres = 0, comte = 0;
+      var autres = 0, comte = 0, ville = 0;
       if (a.paidLeave > 0) autres += a.paidLeave;
       if (a.waCares > 0) autres += a.waCares;
       (a.programmes || []).forEach(function (pg) {
-        if (pg.amount > 0) { if (pg.county) comte += pg.amount; else autres += pg.amount; }
+        if (pg.amount > 0) { if (pg.city) ville += pg.amount; else if (pg.county) comte += pg.amount; else autres += pg.amount; }
       });
       if (comte > 0) segs.push({ cle: "county", libelle: "County income tax",
                                  montant: comte, couleur: "prog" });   /* not "state": two neighbouring slices of one navy would read as one */
+      if (ville > 0) segs.push({ cle: "city", libelle: "City income tax",
+                                 montant: ville, couleur: "prog" });
       if (autres > 0) segs.push({ cle: "prog", libelle: "State payroll programs",
                                   montant: autres, couleur: "prog" });
       if (a.pretax > 0) segs.push({ cle: "401k", libelle: "401(k), still yours",
@@ -771,7 +794,8 @@
         return s.libelle.replace(/^State income tax$/, "state income tax")
                         .replace(/^Federal income tax$/, "federal income tax")
                         .replace(/^State payroll programs$/, "state payroll programs")
-                        .replace(/^County income tax$/, "county income tax") +
+                        .replace(/^County income tax$/, "county income tax")
+                        .replace(/^City income tax$/, "city income tax") +
                " at " + pctDe(s.cle) + " percent";
       });
       var dernier = morceaux.pop();

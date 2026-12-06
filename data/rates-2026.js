@@ -5234,6 +5234,18 @@ const RATES_2026 = {
           marriedJoint: 0,
           headOfHousehold: 2000
         },
+        /* IMPOT LOCAL (selecteur du calculateur, ajoute le 06/12/2026). Chiffres IDENTIQUES a ceux deja publies sur la page (tableau NYC/Yonkers).
+           Source : NYS Department of Taxation and Finance, NYS-50-T-NYC (1/26), « Annual Tax Rate Schedule » : seuils 0 / 8,000 / 8,700 / 15,000 /
+           25,000 / 60,000 ; taux 0.0205 / 0.0280 / 0.0325 / 0.0395 / 0.0415 / 0.0425 ; constantes 0 / 164.00 / 184.00 / 388.00 / 783.00 / 2,236.00 ;
+           deduction annuelle « Single 5,000 / Married 5,500 », zero allocation de la Ville (ligne 2 de l'IT-2104, comme le tableau de la page).
+           Yonkers : NYS-50-T-Y (1/26), « Multiply the result by 16.75% (0.1675) » = impot d'Etat retenu x 16,75 % (residents). Non-residents (0,50 %) NON modelise.
+           Texte des deux publications : .tooling/sources/new-york-nys50-t-nyc-2026.txt et new-york-nys50-t-y-2026.txt, relu le 06/12/2026. */
+        localTax: {
+          nyc: { label: "New York City income tax",
+                 deduction: { single: 5000, marriedJoint: 5500, headOfHousehold: 5000 },
+                 schedule: [[0, 0, 0.0205], [8000, 164, 0.028], [8700, 184, 0.0325], [15000, 388, 0.0395], [25000, 783, 0.0415], [60000, 2236, 0.0425]] },
+          yonkers: { label: "Yonkers income tax", shareOfStateTax: 0.1675 }
+        },
         /* Pour l'affichage et le taux marginal ; le calcul passe par bracketTable (constantes imprimees). */
         brackets: {
           single:          [[8500, 0.039], [11700, 0.044], [13900, 0.0515], [80650, 0.054], [96800, 0.059], [107650, 0.0703], [157650, 0.0753], [215400, 0.064], [265400, 0.1144], [1077550, 0.0735], [5000000, 0.1045], [25000000, 0.111], [Infinity, 0.117]],
