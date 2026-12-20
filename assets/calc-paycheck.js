@@ -930,6 +930,93 @@
       return t.join("|");
     }
     function rendre() { derniereSignature = signature(); render(); }
+    /* 20/12/2026 (GO PDG) : boutons Salary/Hourly, equivalent horaire, $ et milliers.
+       Seulement sur les pages d'Etat NON gelees : les 6 gelees ne bougent pas avant
+       le 26/01/2027 (retirer alors la liste). Tout est ajoute par script : sans lui,
+       le formulaire d'origine reste complet. */
+    var GELEES = ["washington", "michigan", "georgia", "arizona", "minnesota", "pennsylvania"];
+    var etatFixe = form.getAttribute("data-state");
+    if (etatFixe && GELEES.indexOf(etatFixe) === -1
+        && window.location.pathname.indexOf("/paycheck-calculator/" + etatFixe + "/") === 0) confort();
+
+    function confort() {
+      var periode = form.elements.period;
+      function heures() {
+        var h = montantSaisi(form.elements.hours ? form.elements.hours.value : "");
+        return isFinite(h) && h > 0 ? Math.min(h, 168) : HOURS_DEFAULT;
+      }
+      function milliers(x) { return x.toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+
+      var bascule = document.createElement("div");
+      bascule.className = "pay-type";
+      bascule.setAttribute("role", "group");
+      bascule.setAttribute("aria-label", "Pay type");
+      bascule.innerHTML = '<button type="button" data-type="annual">Salary</button>' +
+                          '<button type="button" data-type="hourly">Hourly</button>';
+      blocChamp.parentNode.insertBefore(bascule, blocChamp);
+
+      var cadre = document.createElement("div");
+      cadre.className = "money";
+      champSalaire.parentNode.insertBefore(cadre, champSalaire);
+      cadre.innerHTML = '<span class="money-sign" aria-hidden="true">$</span>';
+      cadre.appendChild(champSalaire);
+
+      var equivalent = document.createElement("span");
+      equivalent.className = "help pay-equivalent";
+      cadre.parentNode.insertBefore(equivalent, cadre.nextSibling);
+
+      function maj() {
+        var horaire = periode.value === "hourly";
+        bascule.querySelectorAll("button").forEach(function (b) {
+          b.setAttribute("aria-pressed", String((b.getAttribute("data-type") === "hourly") === horaire));
+        });
+        var v = montantSaisi(champSalaire.value);
+        var annuel = v * periodsPerYear(periode.value, heures());
+        if (!(v > 0) || !(annuel <= PLAFOND_ANNUEL)) { equivalent.textContent = ""; return; }
+        equivalent.textContent = horaire
+          ? "\u2248 $" + milliers(Math.round(annuel)) + " a year at " + heures() + " hours a week"
+          : "\u2248 " + usd.format(annuel / (heures() * 52)) + " an hour at " + heures() + " hours a week";
+      }
+      function formater() {
+        var v = montantSaisi(champSalaire.value);
+        if (isFinite(v)) champSalaire.value = milliers(v);
+      }
+      var memoire = null;
+      /* Changer de type CONVERTIT le montant : 75 000 $/an ne doit pas devenir 75 000 $/h. */
+      bascule.addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        var vers = b.getAttribute("data-type");
+        if ((vers === "hourly") === (periode.value === "hourly")) return;
+        var v = montantSaisi(champSalaire.value);
+        /* Aller-retour sans retouche : on rend le montant d origine, sinon l arrondi
+           horaire transformait 75 000 en 75 005. */
+        if (memoire && memoire.donne === champSalaire.value && memoire.type === vers && memoire.h === heures()) {
+          var actuel = champSalaire.value;
+          champSalaire.value = memoire.avant;
+          periode.value = memoire.periode;
+          memoire = null;
+          rendre(); maj(); return;
+        }
+        var depart = { avant: champSalaire.value, periode: periode.value,
+                       type: periode.value === "hourly" ? "hourly" : "annual", h: heures() };
+        if (v > 0) {
+          var annuel = v * periodsPerYear(periode.value, heures());
+          champSalaire.value = milliers(vers === "hourly"
+            ? Math.round(annuel / (heures() * 52) * 100) / 100 : Math.round(annuel));
+        }
+        periode.value = vers;
+        depart.donne = champSalaire.value;
+        memoire = depart;
+        rendre();
+        maj();
+      });
+      form.addEventListener("input", maj);
+      form.addEventListener("change", maj);
+      champSalaire.addEventListener("blur", function () { formater(); derniereSignature = signature(); });
+      formater();
+      maj();
+    }
     form.addEventListener("input", rendre);
     form.addEventListener("change", function () { if (signature() !== derniereSignature) rendre(); });
     rendre();   // the block is never empty, so it never grows on first use

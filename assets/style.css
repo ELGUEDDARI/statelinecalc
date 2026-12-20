@@ -1541,3 +1541,33 @@ main a.btn { text-decoration: none; }
   .fold-fond > .fold-body { padding: var(--s-3) 0 0; }
   .fold-fond > summary .fold-lab { font-size: 16px; font-weight: 600; line-height: 1.35; color: var(--accent); }
 }
+
+/* 20/12/2026 : boutons Salary/Hourly et champ en dollars (ajoutes par calc-paycheck.js). */
+.pay-type { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-1); margin-bottom: var(--s-4); }
+.pay-type button {
+  min-height: 44px; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--surface); color: var(--dark);
+  border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+}
+.pay-type button[aria-pressed="true"] { background: var(--dark); border-color: var(--dark); color: #FFFFFF; }
+.money { position: relative; }
+.money-sign { position: absolute; left: var(--s-3); top: 50%; transform: translateY(-50%); pointer-events: none; }
+.field .money input { padding-left: calc(var(--s-6) + var(--s-1)); }
+/* La ligne « ≈ » reste visible meme quand le formulaire compact masque les aides. */
+.calc .field .help.pay-equivalent {
+  display: block; position: static; width: auto; height: auto; margin: var(--s-1) 0 0;
+  clip-path: none; overflow: visible; white-space: normal;
+}
+@media (min-width: 1100px) {
+  /* Avec les boutons, le champ montant n est plus :first-child. La ligne « ≈ » prend la
+     place de l aide (masquee a l oeil) et celle de l erreur : le formulaire ne saute pas. */
+  .pay-type { margin-bottom: var(--s-2); }
+  .pay-type button { min-height: 36px; }
+  main.layout-2col .calc > .pay-type + .field .help:not(.pay-equivalent) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    clip-path: inset(50%); overflow: hidden; white-space: nowrap;
+  }
+  main.layout-2col .calc > .pay-type + .field .help.pay-equivalent { min-height: 48px; margin-top: var(--s-1); }
+  main.layout-2col .calc > .pay-type + .field.is-invalid .help.pay-equivalent { display: none; }
+  main.layout-2col .calc > .pay-type + .field .error { min-height: 48px; margin-top: var(--s-1); align-items: flex-start; }
+}
