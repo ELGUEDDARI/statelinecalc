@@ -34,7 +34,7 @@
       "name": "Salary to Hourly Calculator by State",
       "url": "https://statelinecalc.com/salary-to-hourly-calculator/",
       "datePublished": "2026-08-28",
-      "dateModified": "2026-10-21",
+      "dateModified": "2026-12-20",
       "publisher": { "@id": "https://statelinecalc.com/#organization" }
     },
     {
@@ -65,7 +65,7 @@
         { "@type": "Question", "name": "$60,000 a year is how much an hour?", "acceptedAnswer": { "@type": "Answer", "text": "$28.85 an hour before tax, everywhere, because that is simply $60,000 divided by 2,080 hours. After tax it depends entirely on where you work: $24.23 an hour in Texas, $22.87 in Illinois. That gap, on the same salary, is what these pages exist to show." } },
         { "@type": "Question", "name": "How do you convert a salary to an hourly rate?", "acceptedAnswer": { "@type": "Answer", "text": "Divide the annual salary by 2,080, which is 40 hours a week for 52 weeks. That gives the gross rate. For the rate that actually reaches your account, subtract federal income tax, Social Security, Medicare and whatever your state withholds, then divide." } },
         { "@type": "Question", "name": "Why do most salary converters only show the gross rate?", "acceptedAnswer": { "@type": "Answer", "text": "Because it is the easy half. Dividing by 2,080 needs no tax data at all. Showing the after-tax rate needs the 2026 federal brackets, the Social Security wage base and each state's own rules, kept current. That is the half we do." } },
-        { "@type": "Question", "name": "Which state leaves the most from the same salary?", "acceptedAnswer": { "@type": "Answer", "text": "Of the states covered here, the three with no income tax - Texas, Florida and Nevada - leave the most, and they leave exactly the same amount as each other. Washington follows, slightly behind, because it withholds two state programs from every check. Then Georgia, then Illinois." } }
+        { "@type": "Question", "name": "Which state leaves the most from the same salary?", "acceptedAnswer": { "@type": "Answer", "text": "Of the eight states in the table, the three with no income tax - Texas, Florida and Nevada - leave the most, and they leave exactly the same amount as each other. Then, in order: Washington, Pennsylvania, Georgia, Michigan, Illinois." } }
       ]
     },
     {
@@ -218,6 +218,135 @@
     <span class="num">$22.87</span> in Illinois.</p>
   </div>
 
+  <h2 id="calc-h">Convert your salary to an hourly rate</h2>
+
+    <form class="calc" data-paycheck-form novalidate>
+      <div class="field">
+        <label for="salary">Your salary</label>
+        <input type="text" id="salary" name="salary" inputmode="decimal" value="60000" autocomplete="off">
+        <span class="help">Before any taxes or deductions.</span>
+        <span class="error" role="alert">Enter an amount greater than zero.</span>
+      </div>
+
+      <div class="row row-2">
+        <div class="field">
+          <label for="state">State you work in</label>
+          <select id="state" name="state">
+          <option value="alabama">Alabama</option>
+          <option value="alaska">Alaska</option>
+          <option value="arizona">Arizona</option>
+          <option value="arkansas">Arkansas</option>
+          <option value="california">California</option>
+          <option value="colorado">Colorado</option>
+          <option value="connecticut">Connecticut</option>
+          <option value="delaware">Delaware</option>
+          <option value="florida">Florida</option>
+          <option value="georgia">Georgia</option>
+          <option value="hawaii">Hawaii</option>
+          <option value="idaho">Idaho</option>
+          <option value="illinois">Illinois</option>
+          <option value="indiana">Indiana</option>
+          <option value="iowa">Iowa</option>
+          <option value="kansas">Kansas</option>
+          <option value="kentucky">Kentucky</option>
+          <option value="louisiana">Louisiana</option>
+          <option value="maine">Maine</option>
+          <option value="maryland">Maryland</option>
+          <option value="massachusetts">Massachusetts</option>
+          <option value="michigan">Michigan</option>
+          <option value="minnesota">Minnesota</option>
+          <option value="mississippi">Mississippi</option>
+          <option value="missouri">Missouri</option>
+          <option value="montana">Montana</option>
+          <option value="nebraska">Nebraska</option>
+          <option value="nevada">Nevada</option>
+          <option value="new-hampshire">New Hampshire</option>
+          <option value="new-jersey">New Jersey</option>
+          <option value="new-mexico">New Mexico</option>
+          <option value="new-york">New York</option>
+          <option value="north-carolina">North Carolina</option>
+          <option value="north-dakota">North Dakota</option>
+          <option value="ohio">Ohio</option>
+          <option value="oklahoma">Oklahoma</option>
+          <option value="oregon">Oregon</option>
+          <option value="pennsylvania">Pennsylvania</option>
+          <option value="rhode-island">Rhode Island</option>
+          <option value="south-carolina">South Carolina</option>
+          <option value="south-dakota">South Dakota</option>
+          <option value="tennessee">Tennessee</option>
+          <option value="texas" selected>Texas</option>
+          <option value="utah">Utah</option>
+          <option value="vermont">Vermont</option>
+          <option value="virginia">Virginia</option>
+          <option value="washington">Washington</option>
+          <option value="west-virginia">West Virginia</option>
+          <option value="wisconsin">Wisconsin</option>
+          <option value="wyoming">Wyoming</option>
+          </select>
+        </div>
+        <div class="field" data-hours-field>
+          <label for="hours">Hours per week</label>
+          <input type="text" id="hours" name="hours" inputmode="decimal" value="40" autocomplete="off">
+          <span class="help">52 weeks a year.</span>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div class="field">
+          <label for="period">The amount above is</label>
+          <select id="period" name="period">
+            <option value="annual" selected>Per year</option>
+            <option value="monthly">Per month</option>
+            <option value="semimonthly">Twice a month</option>
+            <option value="biweekly">Every two weeks</option>
+            <option value="weekly">Per week</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="filing">Filing status</label>
+          <select id="filing" name="filing">
+            <option value="single" selected>Single</option>
+            <option value="marriedJoint">Married filing jointly</option>
+            <option value="headOfHousehold">Head of household</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row row-2">
+        <div class="field">
+          <label for="retirement">401(k) contribution (% of pay)</label>
+          <input type="text" id="retirement" name="retirement" inputmode="decimal" value="0">
+        </div>
+        <div class="field">
+          <label for="display">Show results</label>
+          <select id="display" name="display">
+            <option value="hourly" selected>Per hour</option>
+            <option value="weekly">Per week</option>
+            <option value="biweekly">Every two weeks</option>
+            <option value="monthly">Per month</option>
+            <option value="annual">Per year</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Calculate</button>
+    </form>
+
+    <p class="caption">Local taxes: Indiana results use the Marion County rate and Maryland results
+    the Montgomery County rate &mdash; choose your own county on the
+    <a href="/paycheck-calculator/indiana/">Indiana</a> or
+    <a href="/paycheck-calculator/maryland/">Maryland</a> paycheck calculator. Other city, county and
+    school district taxes, including New York City and Yonkers, are not included. Washington results
+    include WA Cares.</p>
+
+    <div class="result" data-paycheck-result aria-live="polite">
+<p class="result-label">Your take-home pay</p><p class="result-head num">$24.23 <span class="result-unit">per hour</span></p><p class="result-note">$60,000 a year in Texas, single filer: $28.85 an hour before tax.</p>
+    </div>
+
+    <p class="caption u-mt-3">
+      Everything is calculated in your browser. Nothing you type is sent to us or stored.
+    </p>
+
   <h2>The same $60,000, converted in eight states</h2>
   <p class="prose">Single filer, 40 hours a week, 2026 rates. The gross column is identical
   everywhere, which is exactly why it is the useless one.</p>
@@ -321,7 +450,7 @@
     <p>Because it is the easy half. Dividing by 2,080 needs no tax data at all. Showing the after-tax rate needs the 2026 federal brackets, the Social Security wage base and each state's own rules, kept current. That is the half we do.</p>
 
     <h3>Which state leaves the most from the same salary?</h3>
-    <p>Of the states covered here, the three with no income tax - Texas, Florida and Nevada - leave the most, and they leave exactly the same amount as each other. Washington follows, slightly behind, because it withholds two state programs from every check. Then Georgia, then Illinois.</p>
+    <p>Of the eight states in the table, the three with no income tax - Texas, Florida and Nevada - leave the most, and they leave exactly the same amount as each other. Then, in order: Washington, Pennsylvania, Georgia, Michigan, Illinois.</p>
   </div>
 
   <h2>Related reading</h2>
@@ -338,13 +467,13 @@
 
   <p class="dates">
     Published <time datetime="2026-08-28">August 28, 2026</time> &middot;
-    Last updated <time datetime="2026-10-21">October 21, 2026</time>.
+    Last updated <time datetime="2026-12-20">December 20, 2026</time>.
   </p>
 
   <p class="disclaimer">
     StateLine Calc provides general information for educational purposes only. It is not
     financial, tax or legal advice. Results are estimates based on published 2026 rates, the
-    standard deduction and 2,080 hours a year.
+    standard deduction. The table and the default figure use 2,080 hours a year.
   </p>
 
 </div>
@@ -485,5 +614,7 @@
   <script src="/assets/accordeon.js" defer></script>
 </footer>
 
+<script src="/data/rates-2026.min.js" defer></script>
+<script src="/assets/calc-paycheck.js" defer></script>
 </body>
 </html>
